@@ -18,7 +18,7 @@ public final class ChronicleCli {
 
     static void run(String[] args) throws IOException {
         if (args.length == 0) {
-            throw new IllegalArgumentException("Usage: add <text> | list");
+            throw new IllegalArgumentException("Usage: add <text> | list (UTC journal)");
         }
         Path path = Path.of(System.getProperty("chronicle.file", "journal.txt"));
         Journal journal = new Journal(path, Clock.systemUTC());
