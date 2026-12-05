@@ -51,7 +51,10 @@ CI выполняет полный `build` на Ubuntu с JDK 11 при отпр
 ```sh
 java -jar build/libs/chronicle-1.0.0.jar add "Начато расследование"
 java -jar build/libs/chronicle-1.0.0.jar list
+java -jar build/libs/chronicle-1.0.0.jar list --limit 5
 ```
+
+Параметр `--limit N` выводит последние `N` записей активного журнала (`N` > 0).
 
 Файл по умолчанию: `journal.txt` в текущем рабочем каталоге.
 Для отдельного журнала используйте системное свойство перед `-jar`:

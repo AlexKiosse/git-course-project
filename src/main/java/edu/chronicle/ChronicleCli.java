@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 
 public final class ChronicleCli {
     private ChronicleCli() {}
@@ -19,7 +20,8 @@ public final class ChronicleCli {
 
     static void run(String[] args) throws IOException {
         if (args.length == 0) {
-            throw new IllegalArgumentException("Usage: add <text> | list | search <YYYY-MM-DD>");
+            throw new IllegalArgumentException(
+                    "Usage: add <text> | list [--limit N] | search <YYYY-MM-DD>");
         }
         Path path = Path.of(System.getProperty("chronicle.file", "journal.txt"));
         Journal journal = new Journal(path, Clock.systemUTC());
@@ -32,10 +34,24 @@ public final class ChronicleCli {
                 System.out.println("Entry added.");
                 break;
             case "list":
-                if (args.length != 1) {
-                    throw new IllegalArgumentException("list takes no arguments.");
+                if (args.length == 1) {
+                    journal.list().forEach(System.out::println);
+                } else if (args.length == 3 && "--limit".equals(args[1])) {
+                    int limit;
+                    try {
+                        limit = Integer.parseInt(args[2]);
+                        if (limit < 1) {
+                            throw new NumberFormatException();
+                        }
+                    } catch (NumberFormatException e) {
+                        throw new IllegalArgumentException("limit must be a positive integer.");
+                    }
+                    List<String> all = journal.list();
+                    int from = Math.max(0, all.size() - limit);
+                    all.subList(from, all.size()).forEach(System.out::println);
+                } else {
+                    throw new IllegalArgumentException("list takes no arguments or --limit N.");
                 }
-                journal.list().forEach(System.out::println);
                 break;
             case "search":
                 if (args.length != 2) {
